@@ -1,0 +1,87 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Tour\Entity\Tour $tour
+ * @var \User\Entity\User[] $users
+ */
+$this->headTitle('Participants - ' . $tour->getName());
+?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>👤 Participants sans équipe : <?= $this->escapeHtml($tour->getName()) ?></h1>
+    <a href="<?= $this->url('tours', ['action' => 'view', 'id' => $tour->getId()]) ?>" class="btn btn-secondary">← Retour</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">Participants actuels</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Rôle</th>
+                                <th>Ajouté le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($tour->getTourMembers() as $member): ?>
+                                <tr>
+                                    <td><?= $this->escapeHtml($member->getUser()->getDisplayName()) ?></td>
+                                    <td>
+                                        <?php if ($member->getRole()): ?>
+                                            <span class="badge bg-info"><?= $this->escapeHtml($member->getRole()) ?></span>
+                                        <?php else: ?>
+                                            <span class="text-muted">—</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= $member->getAddedAt()->format('d/m/Y') ?></td>
+                                    <td>
+                                        <a href="<?= $this->url('tour_members', ['tourId' => $tour->getId(), 'action' => 'remove', 'id' => $member->getId()]) ?>"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Retirer ce participant ?')">Retirer</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php if (count($tour->getTourMembers()) === 0): ?>
+                    <p class="text-muted mb-0">Aucun participant sans équipe.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">➕ Ajouter</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="<?= $this->url('tour_members', ['tourId' => $tour->getId(), 'action' => 'add']) ?>">
+                    <div class="mb-3">
+                        <label for="user_id" class="form-label">Utilisateur</label>
+                        <select name="user_id" id="user_id" class="form-select" required>
+                            <option value="">Choisir...</option>
+                            <?php foreach ($users as $user): ?>
+                                <option value="<?= $user->getId() ?>">
+                                    <?= $this->escapeHtml($user->getDisplayName()) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Rôle</label>
+                        <input type="text" name="role" id="role" class="form-control" placeholder="Ex: photographe, consultant...">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Ajouter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -34,7 +34,33 @@ return [
                 ],
             ],
         ],
+        'driver' => [
+            'orm_default' => [
+                'class' => \Doctrine\ORM\Mapping\Driver\AttributeDriver::class,
+                'paths' => [
+                    __DIR__ . '/../../module/User/src/Entity',
+                    __DIR__ . '/../../module/Structure/src/Entity',
+                    __DIR__ . '/../../module/Tour/src/Entity',
+                ],
+            ],
+        ],
+    ],
+
+    // Enregistrement de l'adaptateur Memory pour Laminas Cache
+    'caches' => [
+        'doctrinemodule.cache.array' => [
+            'adapter' => 'memory',
+            'options' => ['namespace' => 'DoctrineModule'],
+        ],
+    ],
+
+    // Configuration du service manager pour enregistrer Memory dans le AdapterPluginManager
+    'service_manager' => [
+        'delegators' => [
+            \Laminas\Cache\Storage\AdapterPluginManager::class => [
+                \Laminas\Cache\Storage\Adapter\Memory\AdapterPluginManagerDelegatorFactory::class,
+            ],
+        ],
     ],
 
 ];
-

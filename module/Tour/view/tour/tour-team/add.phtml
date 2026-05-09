@@ -1,0 +1,32 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Tour\Entity\Tour $tour
+ */
+$this->headTitle('Nouvelle équipe');
+?>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h3 class="mb-0">➕ Nouvelle équipe pour : <?= $this->escapeHtml($tour->getName()) ?></h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nom de l'équipe</label>
+                        <input type="text" name="name" id="name" class="form-control" required placeholder="Ex: Son, Lumière, Logistique...">
+                    </div>
+                    <div class="mb-3">
+                        <label for="color" class="form-label">Couleur (tag)</label>
+                        <input type="color" name="color" id="color" class="form-control form-control-color" value="#3498db">
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="<?= $this->url('tour_teams', ['tourId' => $tour->getId(), 'action' => 'index']) ?>" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-success">Créer l'équipe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

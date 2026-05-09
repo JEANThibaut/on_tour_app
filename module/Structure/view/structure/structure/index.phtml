@@ -1,0 +1,42 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Structure\Entity\Structure[] $structures
+ */
+$this->headTitle('Structures');
+?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>🏢 Structures</h1>
+    <a href="<?= $this->url('structures', ['action' => 'add']) ?>" class="btn btn-success">+ Nouvelle structure</a>
+</div>
+
+<div class="row">
+    <?php foreach ($structures as $structure): ?>
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><?= $this->escapeHtml($structure->getName()) ?></h5>
+                    <p class="card-text text-muted">
+                        <?= $this->escapeHtml(mb_substr($structure->getDescription() ?? 'Aucune description', 0, 100)) ?>
+                    </p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Membres : <?= count($structure->getUserStructures()) ?>
+                        </small>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-between">
+                    <a href="<?= $this->url('structures', ['action' => 'edit', 'id' => $structure->getId()]) ?>" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a href="<?= $this->url('structures', ['action' => 'members', 'id' => $structure->getId()]) ?>" class="btn btn-sm btn-outline-info">Membres</a>
+                    <a href="<?= $this->url('structures', ['action' => 'delete', 'id' => $structure->getId()]) ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer cette structure ?')">Supprimer</a>
+                </div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</div>
+
+<?php if (empty($structures)): ?>
+    <div class="alert alert-info">
+        Aucune structure pour le moment. <a href="<?= $this->url('structures', ['action' => 'add']) ?>">Créez-en une</a>.
+    </div>
+<?php endif; ?>

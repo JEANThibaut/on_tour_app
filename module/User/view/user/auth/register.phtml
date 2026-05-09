@@ -1,0 +1,44 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Laminas\Form\Form $form
+ */
+$this->headTitle('Inscription');
+?>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4">📝 Inscription</h2>
+                <?= $this->form()->openTag($form) ?>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('firstName')) ?>
+                        <?= $this->formText($form->get('firstName')) ?>
+                    </div>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('lastName')) ?>
+                        <?= $this->formText($form->get('lastName')) ?>
+                    </div>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('email')) ?>
+                        <?= $this->formEmail($form->get('email')) ?>
+                    </div>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('password')) ?>
+                        <?= $this->formPassword($form->get('password')) ?>
+                    </div>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('confirm_password')) ?>
+                        <?= $this->formPassword($form->get('confirm_password')) ?>
+                    </div>
+                    <div class="d-grid">
+                        <?= $this->formSubmit($form->get('submit')) ?>
+                    </div>
+                <?= $this->form()->closeTag() ?>
+                <p class="text-center mt-3 mb-0">
+                    <a href="<?= $this->url('auth/login') ?>">Déjà un compte ? Connectez-vous</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

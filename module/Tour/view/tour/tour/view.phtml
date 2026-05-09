@@ -1,0 +1,136 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Tour\Entity\Tour $tour
+ */
+$this->headTitle($tour->getName());
+?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>🎵 <?= $this->escapeHtml($tour->getName()) ?></h1>
+    <div>
+        <a href="<?= $this->url('tours', ['action' => 'edit', 'id' => $tour->getId()]) ?>" class="btn btn-primary">Modifier</a>
+        <a href="<?= $this->url('tours', ['action' => 'index']) ?>" class="btn btn-secondary">← Toutes les tournées</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">📋 Informations</h4>
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt>Structure</dt>
+                    <dd><?= $this->escapeHtml($tour->getStructure()->getName()) ?></dd>
+
+                    <dt>Description</dt>
+                    <dd><?= $this->escapeHtml($tour->getDescription() ?? 'Aucune') ?></dd>
+
+                    <dt>Dates</dt>
+                    <dd>
+                        Du <?= $tour->getStartDate() ? $tour->getStartDate()->format('d/m/Y') : '?' ?>
+                        au <?= $tour->getEndDate() ? $tour->getEndDate()->format('d/m/Y') : '?' ?>
+                    </dd>
+
+                    <dt>Statut</dt>
+                    <dd>
+                        <span class="badge bg-<?= $tour->getStatus() === 'planned' ? 'primary' : ($tour->getStatus() === 'ongoing' ? 'success' : ($tour->getStatus() === 'completed' ? 'secondary' : 'danger')) ?>">
+                            <?= $tour->getStatus() === 'planned' ? 'Planifiée' : ($tour->getStatus() === 'ongoing' ? 'En cours' : ($tour->getStatus() === 'completed' ? 'Terminée' : 'Annulée')) ?>
+                        </span>
+                    </dd>
+
+                    <dt>Créée le</dt>
+                    <dd><?= $tour->getCreatedAt()->format('d/m/Y H:i') ?></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <!-- Équipes -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">👥 Équipes</h4>
+                <a href="<?= $this->url('tour_teams', ['tourId' => $tour->getId(), 'action' => 'add']) ?>" class="btn btn-sm btn-success">+ Ajouter une équipe</a>
+            </div>
+            <div class="card-body">
+                <?php if (count($tour->getTourTeams()) > 0): ?>
+                    <?php foreach ($tour->getTourTeams() as $team): ?>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-1">
+                                    <span class="badge" style="background-color: <?= $this->escapeHtml($team->getColor() ?? '#6c757d') ?>">
+                                        <?= $this->escapeHtml($team->getName()) ?>
+                                    </span>
+                                </h5>
+                                <a href="<?= $this->url('tour_teams', ['tourId' => $tour->getId(), 'action' => 'delete', 'id' => $team->getId()]) ?>"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Supprimer cette équipe ?')">Supprimer</a>
+                            </div>
+                            <ul class="list-group mt-2">
+                                <?php foreach ($team->getTourTeamMembers() as $member): ?>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <?= $this->escapeHtml($member->getUser()->getDisplayName()) ?>
+                                        <span>
+                                            <?php if ($member->getRole()): ?>
+                                                <span class="badge bg-info me-2"><?= $this->escapeHtml($member->getRole()) ?></span>
+                                            <?php endif; ?>
+                                            <a href="<?= $this->url('tour_teams', ['tourId' => $tour->getId(), 'action' => 'removeMember', 'id' => $team->getId()], ['query' => ['member' => $member->getId()]]) ?>"
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('Retirer ce membre ?')">✕</a>
+                                        </span>
+                                    </li>
+                                <?php endforeach; ?>
+                                <li class="list-group-item list-group-item-action">
+                                    <form method="post" action="<?= $this->url('tour_teams', ['tourId' => $tour->getId(), 'action' => 'addMember', 'id' => $team->getId()]) ?>" class="d-flex gap-2">
+                                        <select name="user_id" class="form-select form-select-sm" required>
+                                            <option value="">Ajouter un membre...</option>
+                                            <?php foreach (\Application\Module::getEntityManager()->getRepository(\User\Entity\User::class)->findAll() as $user): ?>
+                                                <option value="<?= $user->getId() ?>"><?= $this->escapeHtml($user->getDisplayName()) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <input type="text" name="role" class="form-control form-control-sm" placeholder="Rôle (optionnel)" style="max-width: 150px">
+                                        <button type="submit" class="btn btn-sm btn-success">+</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="text-muted mb-0">Aucune équipe pour cette tournée.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- Participants sans équipe -->
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">👤 Participants sans équipe</h4>
+                <a href="<?= $this->url('tour_members', ['tourId' => $tour->getId(), 'action' => 'index']) ?>" class="btn btn-sm btn-success">+ Gérer</a>
+            </div>
+            <div class="card-body">
+                <?php $members = $tour->getTourMembers(); ?>
+                <?php if (count($members) > 0): ?>
+                    <ul class="list-group">
+                        <?php foreach ($members as $member): ?>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <?= $this->escapeHtml($member->getUser()->getDisplayName()) ?>
+                                <span>
+                                    <?php if ($member->getRole()): ?>
+                                        <span class="badge bg-info me-2"><?= $this->escapeHtml($member->getRole()) ?></span>
+                                    <?php endif; ?>
+                                    <a href="<?= $this->url('tour_members', ['tourId' => $tour->getId(), 'action' => 'remove', 'id' => $member->getId()]) ?>"
+                                       class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('Retirer ce participant ?')">✕</a>
+                                </span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="text-muted mb-0">Aucun participant sans équipe.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>

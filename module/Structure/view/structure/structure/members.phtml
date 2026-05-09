@@ -1,0 +1,88 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Structure\Entity\Structure $structure
+ * @var \User\Entity\User[] $users
+ */
+$this->headTitle('Membres - ' . $structure->getName());
+?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>👥 Membres de : <?= $this->escapeHtml($structure->getName()) ?></h1>
+    <a href="<?= $this->url('structures', ['action' => 'index']) ?>" class="btn btn-secondary">← Retour</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">Membres actuels</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Rôle</th>
+                                <th>Ajouté le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($structure->getUserStructures() as $us): ?>
+                                <tr>
+                                    <td><?= $this->escapeHtml($us->getUser()->getDisplayName()) ?></td>
+                                    <td>
+                                        <span class="badge bg-<?= $us->getRole() === 'admin' ? 'warning' : 'info' ?>">
+                                            <?= $us->getRole() === 'admin' ? 'Admin' : 'Membre' ?>
+                                        </span>
+                                    </td>
+                                    <td><?= $us->getJoinedAt()->format('d/m/Y') ?></td>
+                                    <td>
+                                        <a href="<?= $this->url('structures', ['action' => 'removeMember', 'id' => $structure->getId()], ['query' => ['member' => $us->getId()]]) ?>"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Retirer ce membre ?')">Retirer</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php if (count($structure->getUserStructures()) === 0): ?>
+                    <p class="text-muted mb-0">Aucun membre dans cette structure.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">➕ Ajouter un membre</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="user_id" class="form-label">Utilisateur</label>
+                        <select name="user_id" id="user_id" class="form-select" required>
+                            <option value="">Choisir...</option>
+                            <?php foreach ($users as $user): ?>
+                                <option value="<?= $user->getId() ?>">
+                                    <?= $this->escapeHtml($user->getDisplayName()) ?> (<?= $this->escapeHtml($user->getEmail()) ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Rôle</label>
+                        <select name="role" id="role" class="form-select">
+                            <option value="member">Membre</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Ajouter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

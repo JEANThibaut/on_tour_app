@@ -1,0 +1,32 @@
+<?php
+/**
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ * @var \Laminas\Form\Form $form
+ */
+$this->headTitle('Connexion');
+?>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4">🔐 Connexion</h2>
+                <?= $this->form()->openTag($form) ?>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('email')) ?>
+                        <?= $this->formEmail($form->get('email')) ?>
+                    </div>
+                    <div class="mb-3">
+                        <?= $this->formLabel($form->get('password')) ?>
+                        <?= $this->formPassword($form->get('password')) ?>
+                    </div>
+                    <div class="d-grid">
+                        <?= $this->formSubmit($form->get('submit')) ?>
+                    </div>
+                <?= $this->form()->closeTag() ?>
+                <p class="text-center mt-3 mb-0">
+                    <a href="<?= $this->url('auth/register') ?>">Pas encore de compte ? Inscrivez-vous</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
